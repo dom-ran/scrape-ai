@@ -117,6 +117,12 @@ pytest -v
 ruff check src/ tests/
 ```
 
+## n8n Integration
+
+This tool integrates with [n8n](https://n8n.io) for workflow automation. See the [`n8n/`](./n8n/) directory for importable workflow templates.
+
+For a complete collection of n8n AI workflow templates, see [n8n-ai-workflows](https://github.com/dom-ran/n8n-ai-workflows).
+
 ## Contributing
 
 Contributions are welcome. Please open an issue or pull request on [GitHub](https://github.com/dom-ran/scrape-ai).

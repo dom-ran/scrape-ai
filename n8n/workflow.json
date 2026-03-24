@@ -1,0 +1,95 @@
+{
+  "name": "scrape-ai: Scheduled Web Scraping",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "e3ab3bd1-1219-4ac5-99f2-1feb75ab83b7",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "command": "=scrape-ai \"{{ $json.query }}\" {{ $json.url }} --format json"
+      },
+      "id": "32b42e4f-1844-4788-9f79-de488d07c345",
+      "name": "Run scrape-ai",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = JSON.parse($input.first().json.stdout);\nreturn results.data.map(item => ({ json: item }));"
+      },
+      "id": "8b825957-af91-426a-8734-9aab3b64091b",
+      "name": "Parse Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "application": "YOUR_AIRTABLE_BASE_ID",
+        "table": "Scraped Data",
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "459ba9f6-7fe6-4533-8910-52c167ad105f",
+      "name": "Write to Airtable",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run scrape-ai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run scrape-ai": {
+      "main": [
+        [
+          {
+            "node": "Parse Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Results": {
+      "main": [
+        [
+          {
+            "node": "Write to Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
